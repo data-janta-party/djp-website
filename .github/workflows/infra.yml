@@ -33,7 +33,7 @@ jobs:
       fail-fast: false
       matrix:
         env: [staging, prod]
-    uses: lambainsaan/shared-actions/.github/workflows/tofu-stack.yml@6d51861b94e70d433697a83d53f7c2c61ec220e5 # PR #1; update to merge SHA after PR #1 merges
+    uses: lambainsaan/shared-actions/.github/workflows/tofu-stack.yml@0b941120ec0b2c9200d0b15e7ffac7d81ce518dd # merged shared-actions#1
     permissions:
       contents: read
       id-token: write
@@ -54,7 +54,7 @@ jobs:
       fail-fast: false
       matrix:
         env: [staging, prod]
-    uses: lambainsaan/shared-actions/.github/workflows/tofu-stack.yml@6d51861b94e70d433697a83d53f7c2c61ec220e5 # PR #1; update to merge SHA after PR #1 merges
+    uses: lambainsaan/shared-actions/.github/workflows/tofu-stack.yml@0b941120ec0b2c9200d0b15e7ffac7d81ce518dd # merged shared-actions#1
     permissions:
       contents: read
       id-token: write
