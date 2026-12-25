@@ -1,0 +1,70 @@
+name: Infra
+
+on:
+  pull_request:
+    paths: ["infra/**"]
+  push:
+    branches: [dev, main]
+    paths: ["infra/**"]
+  schedule:
+    - cron: "0 7 * * *"
+  workflow_dispatch:
+    inputs:
+      env:
+        required: true
+        type: choice
+        options: [staging, prod]
+      mode:
+        required: true
+        type: choice
+        options: [pr-check, apply, drift]
+      allow_destructive:
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  pr-check:
+    if: github.event_name == 'pull_request'
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [staging, prod]
+    uses: lambainsaan/shared-actions/.github/workflows/tofu-stack.yml@0b941120ec0b2c9200d0b15e7ffac7d81ce518dd # merged shared-actions#1
+    permissions:
+      contents: read
+      id-token: write
+      pull-requests: write
+    with:
+      mode: pr-check
+      stack_dir: infra/environments/${{ matrix.env }}
+      pr_number: ${{ github.event.pull_request.number }}
+    secrets:
+      aws_role_arn_plan: ${{ secrets.AWS_ROLE_ARN_PLAN }}
+      cloudflare_api_token_plan: ${{ secrets.CLOUDFLARE_API_TOKEN_PLAN }}
+      cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+  apply:
+    if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mode == 'apply')
+    strategy:
+      max-parallel: 1
+      fail-fast: false
+      matrix:
+        env: [staging, prod]
+    uses: lambainsaan/shared-actions/.github/workflows/tofu-stack.yml@0b941120ec0b2c9200d0b15e7ffac7d81ce518dd # merged shared-actions#1
+    permissions:
+      contents: read
+      id-token: write
+      actions: read
+    with:
+      mode: apply
+      stack_dir: infra/environments/${{ matrix.env }}
+      allow_destructive: ${{ github.event_name == 'workflow_dispatch' && inputs.allow_destructive || false }}
+    secrets:
+      aws_role_arn_apply: ${{ secrets.AWS_ROLE_ARN_APPLY }}
+      cloudflare_api_token_apply: ${{ secrets.CLOUDFLARE_API_TOKEN_APPLY }}
+      cloudflare_account_id: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      discord_webhook_url: ${{ secrets.DISCORD_WEBHOOK_URL }}
